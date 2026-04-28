@@ -29,15 +29,17 @@ def get_html(url):
         page = browser.new_page()
 
         page.goto(url, timeout=60000)
-        page.wait_for_timeout(5000)
 
-        # scroll (важливо для MSC lazy-load)
-        page.mouse.wheel(0, 3000)
-        page.wait_for_timeout(2000)
+        # 🔥 WAIT FOR REAL CONTENT
+        page.wait_for_load_state("networkidle")
+
+        # 🔥 SCROLL (MSC lazy load)
+        page.mouse.wheel(0, 5000)
+        page.wait_for_timeout(3000)
 
         html = page.content()
-        browser.close()
 
+        browser.close()
         return html
 
 
@@ -51,10 +53,10 @@ def get_product_links():
     links = set()
 
     for a in soup.find_all("a", href=True):
-        href = a["href"]
+        href = a.get("href", "")
 
         if "/product/details/" in href:
-            links.add(BASE_URL + href)
+            links.add("https://www.mscdirect.com" + href)
 
     return list(links)
 
